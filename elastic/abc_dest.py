@@ -1,0 +1,25 @@
+from abc import ABC
+from typing import List
+
+from elastic.fortune import Fortune
+
+
+class AbstractDest(ABC):
+
+    _name: str = ''
+
+    @classmethod
+    def name(cls) -> str:
+        return cls._name
+
+    def set_options(self, options: dict):
+        pass
+
+    def test_connection(self):
+        pass
+
+    def init(self):
+        pass
+
+    def populate(self, fortune_list: List[Fortune]):
+        pass

@@ -1,9 +1,11 @@
 import os
 import logging
-from fortune_client import get_data, Parameters
-from .es import populate_index
-from dotenv import load_dotenv
+from typing import List
 
+from fortune_client import get_data, Parameters
+
+from elastic.abc_dest import AbstractDest
+from elastic.fortune import Fortune
 
 root_language_exceptions: dict[str, str] = {
     "brasil": "br",
@@ -25,10 +27,10 @@ def map_exceptions(item: str, default_language: str, language_exceptions: dict) 
 
 
 def populate(
-        index_name: str,
+        destination: AbstractDest,
         path: str | None = None,
         language: str = 'en',
-        language_exceptions: dict | None = None
+        language_exceptions: dict | None = root_language_exceptions,
     ) -> None:
 
     logging.info(f"Processing: {path}")
@@ -47,7 +49,7 @@ def populate(
     for item in data:
         if item.isDirectory:
             for fortune_path in item.content:
-                populate(index_name, item.path + fortune_path, language)
+                populate(destination, item.path + fortune_path, language)
             continue
 
         first_path_element = item.path.split('/')[0]
@@ -57,20 +59,20 @@ def populate(
             language = map_exceptions(item.path, language, language_exceptions)
 
         i: int = 0
-        data: list = []
+        fortune_list: List[Fortune] = []
         for fortune in item.content:
-            data.append(
-                {
-                    "fortune": fortune,
-                    "file": item.path,
-                    "index": i,
-                    "length": len(fortune),
-                    "language": language,
-                    "text-hash": str(hash(fortune)),
-                }
+            fortune_list.append(
+                Fortune(
+                    fortune=fortune,
+                    file=item.path,
+                    index=i,
+                    length=len(fortune),
+                    language=language,
+                    text_hash=str(hash(fortune)),
+                )
             )
             i += 1
 
         logging.info('language: %s, file: %s, fortunes: %d', language, item.path, len(data))
-        populate_index(index_name, data)
+        destination.populate(fortune_list)
 

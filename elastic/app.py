@@ -1,7 +1,5 @@
 import argparse
-import json
-import logging
-from .es import *
+from elastic.dest.es import *
 from .populate import populate, root_language_exceptions
 from dotenv import load_dotenv
 
@@ -11,43 +9,40 @@ logging.basicConfig(level=logging.INFO)
 
 parser : argparse.ArgumentParser = argparse.ArgumentParser()
 parser.add_argument('--env-file', type=str, help='env file path', default='.env')
-parser.add_argument('--ping', action='store_true', help='Ping the server')
-parser.add_argument('--info', action='store_true', help='Get info about the server')
-parser.add_argument('--indices', action='store_true', help='Get all indices')
-parser.add_argument('--create', type=str, help='Create index')
-parser.add_argument('--mapping', type=str, help='Mapping file')
+parser.add_argument('--dst', type=str, help='')
+parser.add_argument('--test', action='store_true', help='Ping the server')
+parser.add_argument('--init', action='store_true', help='Get info about the server')
 parser.add_argument('--populate', type=str, help='Populate index')
-parser.add_argument('--index', type=str, help='Index name')
-parser.add_argument('--search', type=str, help='Search query')
 
 
-args : argparse.Namespace = parser.parse_args()
+# args : argparse.Namespace = parser.parse_args()
+args, unknown = parser.parse_known_args()
+
+opt_dict = {}
+i = 0
+while i < len(unknown):
+    if unknown[i].startswith('--opt-'):
+        key = unknown[i][6:]
+        if i + 1 < len(unknown) and not unknown[i + 1].startswith('--'):
+            opt_dict[key] = unknown[i + 1]
+            i += 2
+        else:
+            opt_dict[key] = True
+            i += 1
+    else:
+        i += 1
 
 
-def file_to_dict(filename) -> dict:
-    with open(filename, 'r') as f:
-        return json.load(f)
+def instantiate_destination(destination: str) -> AbstractDest:
+    for item in AbstractDest.__subclasses__():
+        if item.name() == destination.lower():
+            return item()
 
-
-def map_exeptions(item: str) -> str:
-    language: str = 'en'
-
-    exceptions: dict[str, str] = {
-        "brasil": "br",
-        "chinese": "zh",
-        "computer": "es",
-        "luka": "it",
-        "luttazi": "it",
-        "italia": "it",
-    }
-
-    try:
-        language = exceptions[item]
-    except KeyError:
-        pass
-
-    return language
-
+    print(
+        f'Unknown destination: {destination}, '
+        f'known destinations: {', '.join(c.name() for c in AbstractDest.__subclasses__())}'
+    )
+    exit(1)
 
 def main():
 
@@ -56,28 +51,18 @@ def main():
     else:
         load_dotenv()
 
-    create_connection()
+    destination: AbstractDest = instantiate_destination(args.dst)
+    destination.set_options(opt_dict)
 
-    if args.ping:
-        print('PING:', ping())
+    if args.test:
+        print(destination.test_connection())
 
-    if  args.info:
-        print_info()
-
-    if args.indices:
-        print_all_indices()
-
-    if args.create:
-        mapping: dict = file_to_dict(args.mapping)
-        create_index(args.create, {"mappings": mapping})
+    if args.init:
+        print(destination.init())
 
     if args.populate:
-        logging.info('Populating index %s', args.populate)
-        populate(args.populate, language_exceptions=root_language_exceptions)
-
-    if args.search:
-        result = search(args.index, args.search)
-        print(json.dumps(result))
+        print('Populating destination %s', destination.name())
+        populate(destination)
 
 
 if __name__ == '__main__':
