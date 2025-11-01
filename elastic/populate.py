@@ -73,6 +73,6 @@ def populate(
             )
             i += 1
 
-        logging.info('language: %s, file: %s, fortunes: %d', language, item.path, len(data))
+        logging.info('language: %s, file: %s, fortunes: %d', language, item.path, len(fortune_list))
         destination.populate(fortune_list)
 

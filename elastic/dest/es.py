@@ -12,8 +12,8 @@ class ElasticIndex(AbstractDest):
     _name: str = 'elastic'
 
     def __init__(self) -> None:
+        super().__init__()
         self.es: Elasticsearch = self.create_connection()
-        self.options: dict = {}
 
     def set_options(self, options: dict) -> None:
         self.options = options
@@ -22,7 +22,6 @@ class ElasticIndex(AbstractDest):
         return json.dumps({'ping': self.es.ping(), 'info':self.es.info()}, indent=2)
 
     def init(self) -> Any:
-
         if self.options.keys() != {'index', 'mapping'}:
             print('required options: index (name), mapping (path)')
             exit(1)
@@ -36,10 +35,14 @@ class ElasticIndex(AbstractDest):
         )
 
     def populate(self, fortune_list: list) -> None:
+        if self.options.keys() != {'index'}:
+            print('required options: index (name)')
+            exit(1)
+
         for item in fortune_list:
             self.es.index(
                 index=self.options['index'],
-                body=item,
+                body=item.dict(),
             )
 
     @staticmethod

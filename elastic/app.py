@@ -12,7 +12,7 @@ parser.add_argument('--env-file', type=str, help='env file path', default='.env'
 parser.add_argument('--dst', type=str, help='')
 parser.add_argument('--test', action='store_true', help='Ping the server')
 parser.add_argument('--init', action='store_true', help='Get info about the server')
-parser.add_argument('--populate', type=str, help='Populate index')
+parser.add_argument('--populate', nargs='?', const=True, default=False, help='Populate')
 
 
 # args : argparse.Namespace = parser.parse_args()
@@ -61,8 +61,8 @@ def main():
         print(destination.init())
 
     if args.populate:
-        print('Populating destination %s', destination.name())
-        populate(destination)
+        print('Populating destination %s' % destination.name())
+        populate(destination, args.populate if isinstance(args.populate, str) else None)
 
 
 if __name__ == '__main__':

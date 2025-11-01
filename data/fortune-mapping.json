@@ -3,7 +3,7 @@
         "file": {
             "type": "keyword"
         },
-        "text": {
+        "fortune": {
             "type": "text"
         },
         "length": {

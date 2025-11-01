@@ -8,12 +8,11 @@ class AbstractDest(ABC):
 
     _name: str = ''
 
-    @classmethod
-    def name(cls) -> str:
-        return cls._name
+    def __init__(self) -> None:
+        self.options: dict = {}
 
     def set_options(self, options: dict):
-        pass
+        self.options = options
 
     def test_connection(self):
         pass
@@ -23,3 +22,7 @@ class AbstractDest(ABC):
 
     def populate(self, fortune_list: List[Fortune]):
         pass
+
+    @classmethod
+    def name(cls) -> str:
+        return cls._name
