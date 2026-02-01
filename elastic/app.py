@@ -1,6 +1,7 @@
 import argparse
 from elastic.dest.es import *
-from .populate import populate, root_language_exceptions
+from elastic.dest.pg_rag import *
+from .populate import populate
 from dotenv import load_dotenv
 
 
@@ -39,8 +40,8 @@ def instantiate_destination(destination: str) -> AbstractDest:
             return item()
 
     print(
-        f'Unknown destination: {destination}, '
-        f'known destinations: {', '.join(c.name() for c in AbstractDest.__subclasses__())}'
+        f"Unknown destination: {destination}, "
+        f"known destinations: {', '.join(c.name() for c in AbstractDest.__subclasses__())}"
     )
     exit(1)
 

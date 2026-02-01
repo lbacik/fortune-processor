@@ -14,6 +14,7 @@ root_language_exceptions: dict[str, str] = {
     "luka": "it",
     "luttazi": "it",
     "italia": "it",
+    "itatrek": "it",
 }
 
 
