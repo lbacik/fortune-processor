@@ -1,7 +1,8 @@
 import argparse
-from elastic.dest.es import *
-from elastic.dest.pg_rag import *
-from .populate import populate
+from fortune_processor.destination.es import *
+from fortune_processor.destination.pg_rag import *
+from fortune_processor.destination.langchain_pg import *
+from fortune_processor.populate import populate
 from dotenv import load_dotenv
 
 
@@ -34,14 +35,14 @@ while i < len(unknown):
         i += 1
 
 
-def instantiate_destination(destination: str) -> AbstractDest:
-    for item in AbstractDest.__subclasses__():
+def instantiate_destination(destination: str) -> AbstractDestination:
+    for item in AbstractDestination.__subclasses__():
         if item.name() == destination.lower():
             return item()
 
     print(
         f"Unknown destination: {destination}, "
-        f"known destinations: {', '.join(c.name() for c in AbstractDest.__subclasses__())}"
+        f"known destinations: {', '.join(c.name() for c in AbstractDestination.__subclasses__())}"
     )
     exit(1)
 
@@ -52,7 +53,7 @@ def main():
     else:
         load_dotenv()
 
-    destination: AbstractDest = instantiate_destination(args.dst)
+    destination: AbstractDestination = instantiate_destination(args.dst)
     destination.set_options(opt_dict)
 
     if args.test:

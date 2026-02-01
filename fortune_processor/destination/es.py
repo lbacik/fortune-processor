@@ -3,11 +3,11 @@ import json
 import logging
 from typing import Any
 
-from elasticsearch import Elasticsearch, logger
-from elastic.abc_dest import AbstractDest
+from elasticsearch import Elasticsearch
+from fortune_processor.abc_destination import AbstractDestination
 
 
-class ElasticIndex(AbstractDest):
+class ElasticIndex(AbstractDestination):
 
     _name: str = 'elastic'
 
@@ -19,7 +19,9 @@ class ElasticIndex(AbstractDest):
         self.options = options
 
     def test_connection(self) -> str:
-        return json.dumps({'ping': self.es.ping(), 'info':self.es.info()}, indent=2)
+        ping_result = self.es.ping()
+        info_result = self.es.info()
+        return json.dumps({'ping': ping_result, 'info': info_result.raw}, indent=2)
 
     def init(self) -> Any:
         if self.options.keys() != {'index', 'mapping'}:
@@ -52,14 +54,12 @@ class ElasticIndex(AbstractDest):
 
     @staticmethod
     def create_connection() -> Elasticsearch:
-        es_host: str | None = os.getenv('ES_HOST')
+        es_host = f"{os.getenv('ES_SCHEME')}://{os.getenv('ES_HOST')}:{os.getenv('ES_PORT')}"
 
         logging.info(f'Connecting to Elasticsearch: {es_host}')
-        logger.setLevel(logging.ERROR)
+        logging.getLogger("elastic_transport").setLevel(logging.ERROR)
 
         return Elasticsearch(
-            os.getenv('ES_HOST'),
+            hosts=[es_host],
             http_auth=(os.getenv('ES_USER'), os.getenv('ES_PASS')),
-            scheme=os.getenv('ES_SCHEME'),
-            port=os.getenv('ES_PORT'),
         )

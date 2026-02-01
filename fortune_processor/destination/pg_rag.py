@@ -1,12 +1,12 @@
 import psycopg
 import os
 
-from elastic.abc_dest import AbstractDest
-from elastic.fortune import Fortune
-from elastic.tools.embedings import Embeddings
+from fortune_processor.abc_destination import AbstractDestination
+from fortune_processor.fortune import Fortune
+from fortune_processor.tools.embedings import Embeddings
 
 
-class PgRag(AbstractDest):
+class PgRag(AbstractDestination):
 
     _name: str = 'pg_rag'
 

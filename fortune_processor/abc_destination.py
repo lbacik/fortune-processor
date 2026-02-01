@@ -1,17 +1,17 @@
 from abc import ABC
 from typing import List
 
-from elastic.fortune import Fortune
+from fortune_processor.fortune import Fortune
 
 
-class AbstractDest(ABC):
+class AbstractDestination(ABC):
 
     _name: str = ''
 
     def __init__(self) -> None:
         self.options: dict = {}
 
-    def set_options(self, options: dict):
+    def set_options(self, options: dict) -> None:
         self.options = options
 
     def test_connection(self):

@@ -1,11 +1,10 @@
 import os
 import logging
-from typing import List
 
 from fortune_client import get_data, Parameters
 
-from elastic.abc_dest import AbstractDest
-from elastic.fortune import Fortune
+from fortune_processor.abc_destination import AbstractDestination
+from fortune_processor.fortune import Fortune
 
 root_language_exceptions: dict[str, str] = {
     "brasil": "br",
@@ -28,7 +27,7 @@ def map_exceptions(item: str, default_language: str, language_exceptions: dict) 
 
 
 def populate(
-        destination: AbstractDest,
+        destination: AbstractDestination,
         path: str | None = None,
         language: str = 'en',
         language_exceptions: dict | None = root_language_exceptions,
@@ -60,7 +59,7 @@ def populate(
             language = map_exceptions(item.path, language, language_exceptions)
 
         i: int = 0
-        fortune_list: List[Fortune] = []
+        fortune_list: list[Fortune] = []
         for fortune in item.content:
             fortune_list.append(
                 Fortune(

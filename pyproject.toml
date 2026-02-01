@@ -1,24 +1,27 @@
 [tool.poetry]
-name = "es"
+name = "fortune-processor"
 version = "0.1.0"
 description = ""
 authors = ["Łukasz Bacik <mail@luka.sh>"]
 readme = "README.md"
-packages = [{include = "elastic"}]
+packages = [{include = "fortune_processor"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
-elasticsearch = "~7.13.0"
+elasticsearch = "^8.0.0"
 requests = "^2.32"
 python-dotenv = "^1.0.0"
 logging = "^0.4.9.6"
 fortune-client = "^0.1.0"
 ollama = "^0.6.0"
 psycopg = {extras = ["binary", "pool"], version = "^3.2.12"}
+langchain-core = "^1.2.7"
+langchain-postgres = "^0.0.16"
+langchain-openai = "^1.1.7"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
-fes = 'elastic.app:main'
+fortune-processor = 'fortune_processor.app:main'
